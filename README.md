@@ -1,0 +1,1 @@
+This is a mini project on image processing done as part of coursework for Computational Methods and Algorithms at Trinity College Dublin. I took this course while completing a MSc in Electronic Information Engineering (Computational Engineering strand).
