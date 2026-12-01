@@ -23,8 +23,28 @@ def gradient(u):
     return gx, gy
 
 
-def divergence(p):
-    pass
+def divergence(px, py):
+    """Calculates the divergence of a 2D vector field.
+    px: Horizontal component of the vector field, ndarray of shape (H, W)
+    py: Vertical component of the vector filed, ndarray of shape (H, W)
+    Returns:
+    div: Divergence of the vector field, ndarray of shape (H, W)
+    """
+    # Make sure px and py have compatible shapes
+    assert px.shape == py.shape, "px and py must have the same shape"
+
+    # Initialize the divergence as an array of zeros
+    div = np.zeros_like(px, dtype=float)
+
+    # Horizontal divergence
+    div[:, 0] = px[:, 0]
+    div[:, 1:] = px[:, 1:] - px[:, :-1]
+
+    # Vertical divergence
+    div[0, :] += py[0, :]
+    div[1:, :] += py[1:, :] - py[:-1, :]
+
+    return div
 
 
 def update_p(p, g, tau, l):
