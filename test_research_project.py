@@ -13,14 +13,14 @@ class TestProject(unittest.TestCase):
 
         u = np.array([[10, 12, 15], [20, 22, 25], [30, 32, 35]])
 
-        expected_gx = np.array([[2, 3, 0], [2, 3, 0], [2, 3, 0]])
+        expected_a = np.array([[10, 10, 10], [10, 10, 10], [0, 0, 0]])
 
-        expected_gy = np.array([[10, 10, 10], [10, 10, 10], [0, 0, 0]])
+        expected_b = np.array([[2, 3, 0], [2, 3, 0], [2, 3, 0]])
 
-        gx, gy = gradient(u)
+        a, b = gradient(u)
 
-        np.testing.assert_array_equal(gx, expected_gx)
-        np.testing.assert_array_equal(gy, expected_gy)
+        np.testing.assert_array_equal(a, expected_a)
+        np.testing.assert_array_equal(b, expected_b)
 
     # -------------------------------------------------------------------------
     # divergence(px, py)
@@ -29,13 +29,13 @@ class TestProject(unittest.TestCase):
     def test_divergence_base_case(self):
         """Test the divergence on a simple vector field."""
 
-        px = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+        a = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
-        py = np.array([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
+        b = np.array([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
 
-        expected_div = np.array([[11, 21, 31], [34, 31, 31], [37, 31, 31]])
+        expected_div = np.array([[11, 12, -17], [43, 13, -47], [66, 5, -86]])
 
-        div = divergence(px, py)
+        div = divergence(a, b)
 
         np.testing.assert_array_equal(div, expected_div)
 
