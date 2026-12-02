@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from research_project import gradient, divergence
+from research_project import gradient, divergence, update_p
 
 
 class TestProject(unittest.TestCase):
@@ -47,6 +47,59 @@ class TestProject(unittest.TestCase):
 
         with self.assertRaises(AssertionError):
             divergence(px, py)
+
+    # -------------------------------------------------------------------------
+    # update_p(a, b, g, tau, lam)
+    # -------------------------------------------------------------------------
+    def test_update_p_base_case(self):
+        """Test the base case of update_p."""
+        g = np.array([[1.0, 2.0], [3.0, 4.0]])
+
+        a = np.zeros_like(g)
+        b = np.zeros_like(g)
+
+        tau = 0.1
+        lam = 1.0
+
+        a_new, b_new = update_p(a, b, g, tau, lam)
+
+        expected_a = np.array([[-0.16345120047, -0.166666667], [0.0, 0.0]])
+
+        expected_b = np.array([[-0.08172560023, 0.0], [-0.090909091, 0.0]])
+
+        np.testing.assert_allclose(a_new, expected_a, atol=1e-8)
+        np.testing.assert_allclose(b_new, expected_b, atol=1e-8)
+
+    def test_update_p_shapes(self):
+        """Test that the shapes of the output match the shapes of the input."""
+        g = np.ones((4, 6))
+        a = np.zeros_like(g)
+        b = np.zeros_like(g)
+
+        a_new, b_new = update_p(a, b, g, 0.1, 1.0)
+
+        self.assertEqual(a_new.shape, g.shape)
+        self.assertEqual(b_new.shape, g.shape)
+
+    def test_update_p_finite_values(self):
+        """Test that update_p produces finite values."""
+        g = np.random.default_rng(0).normal(size=(4, 6))
+        a = np.zeros_like(g)
+        b = np.zeros_like(g)
+
+        a_new, b_new = update_p(a, b, g, 0.1, 1.0)
+
+        self.assertTrue(np.all(np.isfinite(a_new)))
+        self.assertTrue(np.all(np.isfinite(b_new)))
+
+    def test_update_p_invalid_shapes(self):
+        """Test that update_p rejects invalid input shapes."""
+        g = np.ones((4, 6))
+        a = np.zeros((4, 6))
+        b = np.zeros((6, 4))
+
+        with self.assertRaises(AssertionError):
+            update_p(a, b, g, 0.1, 1.0)
 
 
 if __name__ == "__main__":

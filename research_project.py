@@ -30,7 +30,7 @@ def divergence(a, b):
     Returns:
     div: Divergence of the vector field, ndarray of shape (H, W)
     """
-    # Make sure px and py have compatible shapes
+    # Make sure a and b have compatible shapes
     assert a.shape == b.shape, "a and b must have the same shape"
 
     # Initialize the divergence as an array of zeros
@@ -47,8 +47,40 @@ def divergence(a, b):
     return div
 
 
-def update_p(p, g, tau, l):
-    pass
+def update_p(a, b, g, tau, lam):
+    """Performs one iteration of Chambolle's algorithm.
+    a: Vertical component of the vector field (ndarray)
+    b: Horizontal component of the vector field (ndarray)
+    g: Noisy input image (ndarray)
+    tau: Step size (float)
+    lam: (lambda) Regularisation parameter (float)
+
+    Returns:
+    a_new: Updated veritcal component of the vector field (ndarray)
+    b_new: Updated horizontal component of the vector field (ndarray)
+    """
+
+    # Make sure a, b, and g have compatible shapes
+    assert a.shape == b.shape == g.shape, "a, b, and g must have the same shape"
+
+    # Make sure parameters are positive
+    assert tau > 0, "tau must be positive"
+    assert lam > 0, "lam (lambda) must be positive"
+
+    # Calculate the divergence of the current vector field
+    div_p = divergence(a, b)
+
+    # Calculate the gradient of (div(p) - g/lambda)
+    q_a, q_b = gradient(div_p - g / lam)
+
+    # Calculate the magnitude of the gradient
+    magnitude = np.sqrt(q_a**2 + q_b**2)
+
+    # Update both components of the vector field
+    a_new = (a + tau * q_a) / (1 + tau * magnitude)
+    b_new = (b + tau * q_b) / (1 + tau * magnitude)
+
+    return a_new, b_new
 
 
 def chambolle_denoise(g):
