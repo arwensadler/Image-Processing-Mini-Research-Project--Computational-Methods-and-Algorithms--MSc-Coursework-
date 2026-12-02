@@ -1,6 +1,9 @@
 import unittest
 import numpy as np
 
+from skimage.data import camera
+from skimage.transform import resize
+
 from research_project import gradient, divergence, update_p, chambolle_denoise
 
 
@@ -111,6 +114,31 @@ class TestProject(unittest.TestCase):
         u = chambolle_denoise(g, lam=1.0)
 
         np.testing.assert_allclose(u, g, atol=1e-10)
+
+    def test_chambolle_denoise_real_image(self):
+        """Tests chambolle denoising for a real image."""
+        # Load a real grayscale image and resize it
+        clean = resize(camera(), (128, 128), anti_aliasing=True)
+        clean = clean.astype(float)
+        clean /= clean.max()
+
+        # Add Gaussian noise
+        rng = np.random.default_rng(42)
+        noisy = clean + rng.normal(0, 0.08, size=clean.shape)
+        noisy = np.clip(noisy, 0, 1)
+
+        # Denoise the image
+        denoised = chambolle_denoise(noisy, lam=0.05)
+
+        # Check output properties
+        self.assertEqual(denoised.shape, clean.shape)
+        self.assertTrue(np.all(np.isfinite(denoised)))
+
+        # Check that the image is less noisy
+        mse_noisy = np.mean((noisy - clean) ** 2)
+        mse_denoised = np.mean((denoised - clean) ** 2)
+
+        self.assertLess(mse_denoised, mse_noisy)
 
 
 if __name__ == "__main__":
