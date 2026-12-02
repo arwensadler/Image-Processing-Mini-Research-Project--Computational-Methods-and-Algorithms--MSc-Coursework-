@@ -20,21 +20,27 @@ ADAPTIVE_ALPHA = 7.8
 NOISE_LEVELS = [0.05, 0.10, 0.20]
 TEST_SEEDS = range(200, 220)
 
+# Stopping parameters (same for both methods).
+EPS = 1e-5
+MAX_ITER = 4000
+
 RUNTIME_REPEATS = 3
 rng = np.random.default_rng(12345)
 
 
 def timed_run(method, noisy):
-    """Run a method repeatedly and return output and median runtime."""
+    """Run a method repeatedly and return output, iterations, and median
+    runtime.
+    """
     times = []
     result = None
 
     for _ in range(RUNTIME_REPEATS):
         start = time.perf_counter()
-        result = method(noisy)
+        result, iterations = method(noisy)
         times.append(time.perf_counter() - start)
 
-    return result, np.median(times)
+    return result, iterations, np.median(times)
 
 
 def bootstrap_ci(differences, n_boot=10000):
@@ -53,8 +59,10 @@ if __name__ == "__main__":
     # Warm-up runs, using a separate development image.
     _, warmup_noisy = make_image(seed=999, size=96, sigma=0.1)
 
-    chambolle_denoise(warmup_noisy, lam=FIXED_LAM)
-    chambolle_denoise_adaptive(warmup_noisy, alpha=ADAPTIVE_ALPHA)
+    chambolle_denoise(warmup_noisy, lam=FIXED_LAM, eps=EPS, max_iter=MAX_ITER)
+    chambolle_denoise_adaptive(
+        warmup_noisy, alpha=ADAPTIVE_ALPHA, eps=EPS, max_iter=MAX_ITER
+    )
 
     results = {}
 
@@ -65,17 +73,32 @@ if __name__ == "__main__":
         adaptive_psnrs = []
         fixed_times = []
         adaptive_times = []
+        fixed_iterations = []
+        adaptive_iterations = []
         paired_differences = []
 
         for seed in TEST_SEEDS:
             clean, noisy = make_image(seed=seed, size=96, sigma=sigma)
 
-            fixed_result, fixed_time = timed_run(
-                lambda image: chambolle_denoise(image, lam=FIXED_LAM), noisy
+            fixed_result, fixed_count, fixed_time = timed_run(
+                lambda image: chambolle_denoise(
+                    image,
+                    lam=FIXED_LAM,
+                    eps=EPS,
+                    max_iter=MAX_ITER,
+                    return_iterations=True,
+                ),
+                noisy,
             )
 
-            adaptive_result, adaptive_time = timed_run(
-                lambda image: chambolle_denoise_adaptive(image, alpha=ADAPTIVE_ALPHA),
+            adaptive_result, adaptive_count, adaptive_time = timed_run(
+                lambda image: chambolle_denoise_adaptive(
+                    image,
+                    alpha=ADAPTIVE_ALPHA,
+                    eps=EPS,
+                    max_iter=MAX_ITER,
+                    return_iterations=True,
+                ),
                 noisy,
             )
 
@@ -90,6 +113,9 @@ if __name__ == "__main__":
 
             fixed_times.append(fixed_time)
             adaptive_times.append(adaptive_time)
+
+            fixed_iterations.append(fixed_count)
+            adaptive_iterations.append(adaptive_count)
 
             # Negative means adaptive has lower MSE.
             paired_differences.append(mse_adaptive - mse_fixed)
@@ -109,6 +135,17 @@ if __name__ == "__main__":
             f"{np.mean(paired_differences):.6f}"
         )
         print(f"95% bootstrap CI: [{ci_low:.6f}, {ci_high:.6f}]")
+        print(
+            f"Fixed iterations:    mean={np.mean(fixed_iterations):.1f}, "
+            f"min={np.min(fixed_iterations)}, max={np.max(fixed_iterations)}"
+        )
+
+        print(
+            f"Adaptive iterations: mean={np.mean(adaptive_iterations):.1f}, "
+            f"min={np.min(adaptive_iterations)}, max={np.max(adaptive_iterations)}"
+        )
+
+        print(f"Maximum iteration cap: {MAX_ITER}")
         print(f"Fixed median runtime: " f"{np.median(fixed_times):.4f} s")
         print(f"Adaptive median runtime: " f"{np.median(adaptive_times):.4f} s")
 
