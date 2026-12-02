@@ -83,8 +83,56 @@ def update_p(a, b, g, tau, lam):
     return a_new, b_new
 
 
-def chambolle_denoise(g):
-    pass
+def chambolle_denoise(g, lam, tau=0.125, eps=1e-5, max_iter=500):
+    """Implements the Chambolle denoising algorithm.
+    1. Initializes the dual vector field a, b to zero
+    2. Repeatedly calls update_p() to refine the vector field
+    3. Stops when the vector field changes by less than the chosen tolerance or
+    we reach the max number of iterations
+    4. Reconstructs the denoised image from the final vector field.
+
+    g: Noisy input image, 2D ndarray.
+    lam: (lambda) Regularisation parameter, float.
+    tau: Step size, float. (Paper says <= 1/8th)
+    eps: Convergence tolerance, float.
+    max_iter: Maximum number of iterations, int.
+
+    Returns:
+    u: Denoised image (2D ndarray.)
+    """
+    g = np.asarray(g, dtype=float)
+
+    assert g.ndim == 2, "g (input image) must be a 2D array."
+    assert lam > 0, "lam (lambda) must be positive."
+    assert 0 < tau <= 1 / 8, "tau must be in (0, 1/8)."
+    assert eps > 0, "eps (tolerance) must be positive."
+    assert max_iter > 0, "max_iter must be positive."
+
+    # Initialize the vector field
+    a = np.zeros_like(g)
+    b = np.zeros_like(g)
+
+    # Iteratively update the vector field
+    for _ in range(max_iter):
+        a_new, b_new = update_p(a, b, g, tau, lam)
+
+        # Measure the largest change in each component
+        a_delta = np.max(np.abs(a_new - a))
+        b_delta = np.max(np.abs(b_new - b))
+        delta = max(a_delta, b_delta)
+
+        # Update the vector fields
+        a = a_new
+        b = b_new
+
+        # Stop if the change is small enough
+        if delta < eps:
+            break
+
+    # Reconstruct the denoised image
+    u = g - lam * divergence(a, b)
+
+    return u
 
 
 def denoise_with_noise_constraint(g, sigma):

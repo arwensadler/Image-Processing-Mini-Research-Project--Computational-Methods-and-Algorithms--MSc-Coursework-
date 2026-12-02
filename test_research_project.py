@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from research_project import gradient, divergence, update_p
+from research_project import gradient, divergence, update_p, chambolle_denoise
 
 
 class TestProject(unittest.TestCase):
@@ -100,6 +100,17 @@ class TestProject(unittest.TestCase):
 
         with self.assertRaises(AssertionError):
             update_p(a, b, g, 0.1, 1.0)
+
+    # -------------------------------------------------------------------------
+    # chambolle_denoise(g, lam, tau, esp, max_iter)
+    # -------------------------------------------------------------------------
+    def test_chambolle_denoise_constant_image(self):
+        """Test chambolle denoising for an image of identical pixels."""
+        g = np.full((4, 5), 7.0)
+
+        u = chambolle_denoise(g, lam=1.0)
+
+        np.testing.assert_allclose(u, g, atol=1e-10)
 
 
 if __name__ == "__main__":
