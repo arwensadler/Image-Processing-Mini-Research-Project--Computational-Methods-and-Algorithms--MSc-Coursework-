@@ -12,8 +12,9 @@ from research_project import (
     mean_squared_error,
     peak_signal_to_noise_ratio,
     chambolle_denoise_adaptive,
+    estimate_sigma,
 )
-from visualize_results import make_image, estimate_sigma
+from visualize_results import make_image, make_texture_image
 
 
 class TestProject(unittest.TestCase):
@@ -215,6 +216,26 @@ class TestProject(unittest.TestCase):
 
         self.assertEqual(denoised.shape, clean.shape)
         self.assertTrue(np.all(np.isfinite(denoised)))
+
+    # -------------------------------------------------------------------------
+    # Test make_texture_image()
+    # -------------------------------------------------------------------------
+
+    def test_make_texture_image(self):
+        """Test the results of a generated image with a checkerboard pattern."""
+        clean, noisy = make_texture_image(seed=500, size=96, sigma=0.1)
+
+        self.assertEqual(clean.shape, (96, 96))
+        self.assertEqual(noisy.shape, (96, 96))
+
+        self.assertTrue(np.all(np.isfinite(clean)))
+        self.assertTrue(np.all(np.isfinite(noisy)))
+
+        # The checkerboard should contain both intensity levels.
+        texture = clean[32:64, 32:64]
+
+        self.assertTrue(np.any(texture == 0.25))
+        self.assertTrue(np.any(texture == 0.75))
 
 
 if __name__ == "__main__":

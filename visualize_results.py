@@ -39,6 +39,33 @@ def make_image(seed, size=96, sigma=0.1):
     return clean, noisy
 
 
+def make_texture_image(seed, size=96, sigma=0.1, square_size=3):
+    """Create a synthetic image with a checkerboard texture and Gaussian noise."""
+    assert size > 0
+    assert sigma >= 0
+    assert square_size > 0
+
+    # Start with the same type of synthetic image as the guide.
+    clean, _ = make_image(seed=seed, size=size, sigma=0.0)
+
+    # Define a square region in the middle of the image.
+    y0, y1 = size // 3, 2 * size // 3
+    x0, x1 = size // 3, 2 * size // 3
+
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+
+    checkerboard = (yy // square_size + xx // square_size) % 2
+
+    # Use two grayscale intensities for the checkerboard.
+    clean[y0:y1, x0:x1] = np.where(checkerboard == 0, 0.25, 0.75)
+
+    # Add fresh Gaussian noise using a reproducible seed.
+    rng = np.random.default_rng(seed + 10_000)
+    noisy = clean + sigma * rng.normal(size=clean.shape)
+
+    return clean, noisy
+
+
 if __name__ == "__main__":
     # Load a real grayscale image and resize it
     clean = resize(camera(), (128, 128), anti_aliasing=True)
