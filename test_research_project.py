@@ -61,6 +61,22 @@ class TestProject(unittest.TestCase):
         with self.assertRaises(AssertionError):
             divergence(px, py)
 
+    def test_gradient_divergence_adjoint(self):
+        """Test that divergence is the negative adjoint of gradient."""
+        rng = np.random.default_rng(42)
+
+        u = rng.normal(size=(5, 6))
+        a = rng.normal(size=(5, 6))
+        b = rng.normal(size=(5, 6))
+
+        grad_a, grad_b = gradient(u)
+        div_ab = divergence(a, b)
+
+        left = np.sum(grad_a * a + grad_b * b)
+        right = -np.sum(u * div_ab)
+
+        self.assertAlmostEqual(left, right, places=10)
+
     # -------------------------------------------------------------------------
     # update_p(a, b, g, tau, lam)
     # -------------------------------------------------------------------------
