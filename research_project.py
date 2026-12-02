@@ -161,6 +161,23 @@ def peak_signal_to_noise_ratio(clean, reconstructed):
     return 10 * np.log10(1 / mse)
 
 
+def tv_objective(u, noisy, lam):
+    """
+    Calculate the TV denoising objective:
+        F(u) = 0.5 * ||u - noisy||_F^2 + lam * TV(u)
+
+    u: reconstructed image
+    noisy: observed noisy image
+    lam: regularization parameter
+    """
+    a, b = gradient(u)
+
+    tv = np.sum(np.sqrt(a**2 + b**2))
+    data_term = 0.5 * np.sum((u - noisy) ** 2)
+
+    return data_term + lam * tv
+
+
 # -----------------------------------------------------------------------------
 # Extended Implementation
 # -----------------------------------------------------------------------------

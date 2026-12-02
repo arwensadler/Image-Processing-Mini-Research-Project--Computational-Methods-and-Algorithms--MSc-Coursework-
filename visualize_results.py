@@ -11,6 +11,7 @@ from research_project import (
     chambolle_denoise,
     estimate_sigma,
     chambolle_denoise_adaptive,
+    tv_objective,
 )
 
 
@@ -124,6 +125,32 @@ def plot_texture_test():
 
     plt.tight_layout()
     plt.show()
+
+    # Regularization parameters for each method
+    lam_fixed = 0.18
+
+    sigma_hat = estimate_sigma(noisy)
+    lam_adaptive = 7.8 * sigma_hat**2
+
+    # Objective of the noisy image itself
+    objective_noisy_fixed = tv_objective(noisy, noisy, lam_fixed)
+
+    objective_noisy_adaptive = tv_objective(noisy, noisy, lam_adaptive)
+
+    # Objective of each reconstructed image
+    objective_fixed = tv_objective(fixed, noisy, lam_fixed)
+
+    objective_adaptive = tv_objective(adaptive, noisy, lam_adaptive)
+
+    print("\nTV objective comparison:")
+    print(
+        f"Fixed: noisy = {objective_noisy_fixed:.4f}, "
+        f"denoised = {objective_fixed:.4f}"
+    )
+    print(
+        f"Adaptive: noisy = {objective_noisy_adaptive:.4f}, "
+        f"denoised = {objective_adaptive:.4f}"
+    )
 
 
 if __name__ == "__main__":
