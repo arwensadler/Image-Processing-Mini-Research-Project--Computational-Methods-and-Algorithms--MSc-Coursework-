@@ -150,6 +150,9 @@ class TestProject(unittest.TestCase):
         self.assertLess(mse_denoised, mse_noisy)
 
     def test_chambolle_denoise_brief_image(self):
+        """Test the Chambolle denoising algorithm on a generated image using
+        the function from the project brief.
+        """
         # Generate the image from the project brief
         clean, noisy = make_image(seed=42, size=96, sigma=0.1)
 
@@ -177,6 +180,7 @@ class TestProject(unittest.TestCase):
     # -------------------------------------------------------------------------
 
     def test_mean_squared_error(self):
+        """Test the MSE evaluation function."""
         clean = np.array([[0.0, 1.0], [0.0, 1.0]])
 
         reconstructed = np.array([[0.0, 0.5], [0.5, 1.0]])
@@ -184,6 +188,7 @@ class TestProject(unittest.TestCase):
         self.assertAlmostEqual(mean_squared_error(clean, reconstructed), 0.125)
 
     def test_psnr(self):
+        """Test the PSNR evaluation function."""
         clean = np.zeros((2, 2))
         reconstructed = np.full((2, 2), 0.1)
 
