@@ -4,7 +4,14 @@ import numpy as np
 from skimage.data import camera
 from skimage.transform import resize
 
-from research_project import gradient, divergence, update_p, chambolle_denoise
+from research_project import (
+    gradient,
+    divergence,
+    update_p,
+    chambolle_denoise,
+    mean_squared_error,
+    peak_signal_to_noise_ratio,
+)
 from visualize_results import make_image, estimate_sigma
 
 
@@ -163,6 +170,32 @@ class TestProject(unittest.TestCase):
 
         # Check that the noise estimate is reasonably close
         self.assertAlmostEqual(sigma_est, 0.1, delta=0.03)
+
+    # -------------------------------------------------------------------------
+    # Test Evaluation Metrics
+    # -------------------------------------------------------------------------
+
+    def test_mean_squared_error(self):
+        clean = np.array([[0.0, 1.0], [0.0, 1.0]])
+
+        reconstructed = np.array([[0.0, 0.5], [0.5, 1.0]])
+
+        self.assertAlmostEqual(mean_squared_error(clean, reconstructed), 0.125)
+
+    def test_psnr(self):
+        clean = np.zeros((2, 2))
+        reconstructed = np.full((2, 2), 0.1)
+
+        expected = 10 * np.log10(100)
+
+        self.assertAlmostEqual(
+            peak_signal_to_noise_ratio(clean, reconstructed), expected
+        )
+
+    def test_psnr_exact_match(self):
+        clean = np.zeros((2, 2))
+
+        self.assertEqual(peak_signal_to_noise_ratio(clean, clean), np.inf)
 
 
 if __name__ == "__main__":

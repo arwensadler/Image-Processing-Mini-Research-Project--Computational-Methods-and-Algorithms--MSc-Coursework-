@@ -135,5 +135,31 @@ def chambolle_denoise(g, lam, tau=0.125, eps=1e-5, max_iter=500):
     return u
 
 
+# -----------------------------------------------------------------------------
+# Evaluation
+# -----------------------------------------------------------------------------
+
+
+def mean_squared_error(clean, reconstructed):
+    """Calculates the MSE of the input image (before noise is added) and the
+    output.
+    """
+    assert clean.shape == reconstructed.shape, "Images must have the same shape"
+
+    return np.mean((reconstructed - clean) ** 2)
+
+
+def peak_signal_to_noise_ratio(clean, reconstructed):
+    """Calculates the PSNR of the input image (before noise is added) and the
+    output. (Higher PSNR is better.)
+    """
+    mse = mean_squared_error(clean, reconstructed)
+
+    if mse == 0:
+        return np.inf
+
+    return 10 * np.log10(1 / mse)
+
+
 def denoise_with_noise_constraint(g, sigma):
     pass
