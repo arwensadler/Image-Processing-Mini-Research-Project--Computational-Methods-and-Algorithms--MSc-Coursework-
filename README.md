@@ -7,17 +7,17 @@ This project on image processing was done as part of coursework for Computationa
 
 The objective is to recover a clean image (u) from a noisy observation (f) by minimizing
 
-[
+$$
 F(u)=\frac{1}{2}|u-f|_F^2+\lambda TV(u).
-]
+$$
 
 The first term encourages the reconstructed image to remain close to the observation. The TV term encourages piecewise-smooth images while preserving important edges.
 
 The baseline is Chambolle's dual fixed-point algorithm. The project introduces a noise-adaptive regularization method that estimates the noise standard deviation from the noisy image and sets
 
-[
+$$
 \lambda=\alpha\hat{\sigma}^2.
-]
+$$
 
 The fixed and adaptive methods are evaluated on the same synthetic images using reconstruction error, PSNR, iteration count and runtime.
 
@@ -29,26 +29,26 @@ The dual vector field is initialized to zero. At each iteration, the field is up
 
 The baseline uses a fixed regularization parameter:
 
-[
+$$
 \lambda=0.18.
-]
+$$
 
 ### Modification: Noise-Adaptive Regularization
 The modified method estimates the noise standard deviation (\hat{\sigma}) from the noisy input using a median absolute deviation (MAD) estimator based on neighboring pixel differences.
 
 The regularization parameter is then selected as
 
-[
+$$
 \lambda=\alpha\hat{\sigma}^2,
-]
+$$
 
-where (\alpha) is selected using validation images. The value used in the final test is
+where ($\alpha$) is selected using validation images. The value used in the final test is
 
-[
+$$
 \alpha=7.8.
-]
+$$
 
-This modification allows the regularization strength to respond to the estimated noise level rather than using the same (\lambda) for every image.
+This modification allows the regularization strength to respond to the estimated noise level rather than using the same ($\lambda$) for every image.
 
 The estimator may be affected by image edges and texture, so the adaptive method is not expected to outperform the fixed method in every condition.
 
@@ -96,16 +96,16 @@ python visualize_results.py
 This displays the current real-image demonstration, a synthetic shapes example and the checkerboard texture stress test.
 
 The figures are displayed interactively. Numerical metrics and iteration counts are printed to the console.
-### Tune the fixed regularization parameter (lambda)
+### Tune the fixed regularization parameter ($\lambda$)
 ```
 python tune_lambda.py
 ```
-This evaluates candidate values of (\lambda) on validation images and prints their mean validation MSE.
-### Tune the adaptive parameter (alpha)
+This evaluates candidate values of ($\lambda$) on validation images and prints their mean validation MSE.
+### Tune the adaptive parameter ($\alpha$)
 ```
 python tune_alpha.py
 ```
-This evaluates candidate values of (\alpha) on validation images and prints their mean validation MSE.
+This evaluates candidate values of ($\alpha$) on validation images and prints their mean validation MSE.
 ### Run the exploratory experiment
 ```
 python run_experiment.py
@@ -123,57 +123,57 @@ The final test performs a warm-up run and repeats each denoising call three time
 ### Synthetic Data
 Synthetic grayscale images are generated using a background, rectangles and disks with different brightness values. Independent additive Gaussian noise is added:
 
-[
+$$
 f=u+\epsilon,\qquad
 \epsilon_{ij}\sim\mathcal{N}(0,\sigma^2).
-]
+$$
 
 The image generator uses NumPy's seeded random number generator, making the images reproducible.
 
 The final test uses three noise levels:
 
-[
+$$
 \sigma\in{0.05,0.10,0.20}.
-]
+$$
 ### Validation and Test Data
-Validation images use seeds 100–104 at each noise level. These images are used to select (\lambda) and (\alpha).
+Validation images use seeds 100–104 at each noise level. These images are used to select ($\lambda$) and ($\alpha$).
 
 The independent final test uses seeds 200–219 at each noise level, giving 20 paired cases per setting and 60 cases in total.
 
 Both methods receive the same noisy image for each paired case.
 
-The tuning scripts and final test use the same relative image-change stopping tolerance of (10^{-5}) and maximum iteration count of 4000. The regularization parameters are selected using validation images and then evaluated on independent final-test images.
+The tuning scripts and final test use the same relative image-change stopping tolerance of ($10^{-5}$) and maximum iteration count of 4000. The regularization parameters are selected using validation images and then evaluated on independent final-test images.
 ### Stopping Rule
 The algorithm stops when the relative Frobenius-norm change between consecutive reconstructed images is below the tolerance, or when the maximum iteration count is reached.
 
-[
+$$
 \frac{|u_{k+1}-u_k|_F}
 {|u_k|_F+10^{-12}}<10^{-5}.
-]
+$$
 
 The final test uses a maximum of 4000 iterations for both methods. Iteration counts indicate when the chosen stopping tolerance was met or the cap was reached; they do not prove that the exact minimizer has been found.
 ## Evaluation Metrics
 ### Mean Squared Error
-[
+$$
 MSE=\frac{1}{HW}\sum_{i,j}(\hat{u}{ij}-u{ij})^2.
-]
+$$
 
 Lower MSE indicates a more accurate reconstruction.
 ### Peak Signal-to-Noise Ratio (PSNR)
 For images with a reference range of ([0,1]),
 
-[
+$$
 PSNR=10\log_{10}\left(\frac{1}{MSE}\right).
-]
+$$
 
 Higher PSNR indicates a more accurate reconstruction.
 
 ### Paried Differences and Uncertainty
 The primary comparison is the paired MSE difference:
 
-[
+$$
 \Delta MSE=MSE_{\text{adaptive}}-MSE_{\text{fixed}}.
-]
+$$
 
 A negative value favors the adaptive method; a positive value favors the fixed method.
 
@@ -183,24 +183,25 @@ The final test calculates 95% bootstrap confidence intervals by resampling paire
 Runtime is measured on the same machine after warm-up. Each method is run three times per case, and the median runtime is recorded.
 ## Final Test Results
 The following results were obtained using the current final-test settings.
-| Noise (\sigma)    | Fixed MSE      | Adaptive MSE     | Paired difference (adaptive − fixed) |
+| Noise ($\sigma$)    | Fixed MSE      | Adaptive MSE     | Paired difference (adaptive − fixed) |
 | ----------------- | -------------- | ---------------- | ------------------------------------ |
 | 0.05              | 0.000459       | 0.000507         | +0.000048                            |
 | 0.10              | 0.000562       | 0.000480         | −0.000082                            |
 | 0.20              | 0.001373       | 0.001549         | +0.000176                            |
+
 The adaptive method performs better at the medium noise level, but the fixed method performs better at the low and high noise levels.
 
 Across all 60 paired test cases, the mean paired MSE difference was
 
-[
+$$
 +0.000047
-]
+$$
 
 with a 95% bootstrap confidence interval of
 
-[
+$$
 [0.000016,\ 0.000080].
-]
+$$
 
 The positive interval indicates that the fixed method achieved lower average MSE overall in this experiment.
 
@@ -210,7 +211,7 @@ These results indicate that noise-adaptive regularization can be useful under so
 ## Checkerboard Texture Stress Test
 A separate synthetic stress test adds a checkerboard pattern to the central region of an image. This tests how well the methods preserve fine texture, which TV denoising may remove because it favors small total variation.
 
-For the deterministic stress-test image with seed 500 and (\sigma=0.1), the reported MSE values were:
+For the deterministic stress-test image with seed 500 and ($\sigma=0.1$), the reported MSE values were:
 | Image             | MSE       |
 | ----------------- | --------- |
 | Noisy             | 0.009746  |
@@ -223,7 +224,7 @@ On this example, the adaptive method preserved the checkerboard texture more eff
 * The experiments use synthetic grayscale images and additive Gaussian noise.
 * The noise estimator can be biased by edges and textured regions.
 * TV regularization can remove genuine fine texture as well as noise.
-* The adaptive method depends on the estimated noise level and selected (\alpha).
+* The adaptive method depends on the estimated noise level and selected ($\alpha$).
 * The relative-change stopping criterion does not guarantee that the exact minimizer has been reached.
 * The results do not establish that adaptive regularization is better for all images or noise levels.
 
