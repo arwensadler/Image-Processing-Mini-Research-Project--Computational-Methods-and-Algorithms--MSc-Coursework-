@@ -7,7 +7,11 @@ import matplotlib.pyplot as plt
 from skimage.data import camera
 from skimage.transform import resize
 
-from research_project import chambolle_denoise, estimate_sigma
+from research_project import (
+    chambolle_denoise,
+    estimate_sigma,
+    chambolle_denoise_adaptive,
+)
 
 
 def make_image(seed, size=96, sigma=0.1):
@@ -66,6 +70,62 @@ def make_texture_image(seed, size=96, sigma=0.1, square_size=3):
     return clean, noisy
 
 
+def plot_texture_test():
+    """Show the checkerboard textured image to see algorithm performance."""
+    # Generate the same clean/noisy texture image
+    clean, noisy = make_texture_image(
+        seed=500,
+        size=96,
+        sigma=0.1,
+    )
+
+    # Use parameters selected on the validation images
+    fixed = chambolle_denoise(
+        noisy,
+        lam=0.18,
+    )
+
+    adaptive = chambolle_denoise_adaptive(
+        noisy,
+        alpha=7.8,
+    )
+
+    # Calculate MSE against the clean reference
+    mse_noisy = np.mean((noisy - clean) ** 2)
+    mse_fixed = np.mean((fixed - clean) ** 2)
+    mse_adaptive = np.mean((adaptive - clean) ** 2)
+
+    print(f"Noisy image MSE:    {mse_noisy:.6f}")
+    print(f"Fixed method MSE:   {mse_fixed:.6f}")
+    print(f"Adaptive method MSE: {mse_adaptive:.6f}")
+
+    images = [
+        (clean, "Clean reference"),
+        (noisy, "Noisy image"),
+        (fixed, "Fixed lambda = 0.18"),
+        (adaptive, "Adaptive alpha = 7.8"),
+    ]
+
+    fig, axes = plt.subplots(2, 4, figsize=(14, 7))
+
+    # Show the full images in the first row
+    for ax, (image, title) in zip(axes[0], images):
+        ax.imshow(image, cmap="gray", vmin=0, vmax=1)
+        ax.set_title(title)
+        ax.axis("off")
+
+    # Zoom in on the checkerboard region in the second row
+    crop = np.s_[32:64, 32:64]
+
+    for ax, (image, title) in zip(axes[1], images):
+        ax.imshow(image[crop], cmap="gray", vmin=0, vmax=1)
+        ax.set_title("Texture detail")
+        ax.axis("off")
+
+    plt.tight_layout()
+    plt.show()
+
+
 if __name__ == "__main__":
     # Load a real grayscale image and resize it
     clean = resize(camera(), (128, 128), anti_aliasing=True)
@@ -120,3 +180,5 @@ if __name__ == "__main__":
     print(f"Estimated noise sigma: {sigma_est:.4f}")
     print(f"Noisy MSE:             {np.mean((noisy-clean)**2):.6f}")
     print(f"Denoised MSE:          {np.mean((denoised-clean)**2):.6f}")
+
+    plot_texture_test()
