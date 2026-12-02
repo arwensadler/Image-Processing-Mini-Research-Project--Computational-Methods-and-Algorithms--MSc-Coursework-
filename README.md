@@ -183,11 +183,11 @@ The final test calculates 95% bootstrap confidence intervals by resampling paire
 Runtime is measured on the same machine after warm-up. Each method is run three times per case, and the median runtime is recorded.
 ## Final Test Results
 The following results were obtained using the current final-test settings.
-| Noise ($\sigma$)    | Fixed MSE      | Adaptive MSE     | MSE difference (adaptive − fixed) | Fixed PSNR  | Adaptive PSNR | PSNR difference (adaptive - fixed) |
-| ----------------- | -------------- | ---------------- | ------------------------------------ | ---------- | ---------- ---------------------------------------- |
-| 0.05              | 0.000459       | 0.000507         | +0.000048                            | 33.44      | 32.96     | -0.48 |
-| 0.10              | 0.000562       | 0.000480         | −0.000082                            | 32.56      | 33.22     | 0.66 |
-| 0.20              | 0.001373       | 0.001549         | +0.000176                            | 28.66      | 28.14     | -0.52 |
+| Noise ($\sigma$) | Fixed MSE | Adaptive MSE | MSE difference (adaptive − fixed) | Fixed PSNR | Adaptive PSNR | PSNR difference (adaptive − fixed) |
+|------------------|-----------|--------------|-----------------------------------|------------|---------------|------------------------------------|
+| 0.05             | 0.000459  | 0.000507     | +0.000048                         | 33.44      | 32.96         | -0.48                              |
+| 0.10             | 0.000562  | 0.000480     | −0.000082                         | 32.56      | 33.22         | +0.66                              |
+| 0.20             | 0.001373  | 0.001549     | +0.000176                         | 28.66      | 28.14         | -0.52                              |
 
 The adaptive method performs better at the medium noise level, but the fixed method performs better at the low and high noise levels.
 
