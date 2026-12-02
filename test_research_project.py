@@ -5,6 +5,7 @@ from skimage.data import camera
 from skimage.transform import resize
 
 from research_project import gradient, divergence, update_p, chambolle_denoise
+from visualize_results import make_image, estimate_sigma
 
 
 class TestProject(unittest.TestCase):
@@ -139,6 +140,29 @@ class TestProject(unittest.TestCase):
         mse_denoised = np.mean((denoised - clean) ** 2)
 
         self.assertLess(mse_denoised, mse_noisy)
+
+    def test_chambolle_denoise_brief_image(self):
+        # Generate the image from the project brief
+        clean, noisy = make_image(seed=42, size=96, sigma=0.1)
+
+        # Estimate the noise level
+        sigma_est = estimate_sigma(noisy)
+
+        # Denoise the image
+        denoised = chambolle_denoise(noisy, lam=0.05, tau=0.125, eps=1e-5, max_iter=500)
+
+        # Check output properties
+        self.assertEqual(denoised.shape, clean.shape)
+        self.assertTrue(np.all(np.isfinite(denoised)))
+
+        # Check that denoising improves reconstruction
+        mse_noisy = np.mean((noisy - clean) ** 2)
+        mse_denoised = np.mean((denoised - clean) ** 2)
+
+        self.assertLess(mse_denoised, mse_noisy)
+
+        # Check that the noise estimate is reasonably close
+        self.assertAlmostEqual(sigma_est, 0.1, delta=0.03)
 
 
 if __name__ == "__main__":
