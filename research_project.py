@@ -89,9 +89,14 @@ def chambolle_denoise(
     """Implements the Chambolle denoising algorithm.
     1. Initializes the dual vector field a, b to zero
     2. Repeatedly calls update_p() to refine the vector field
-    3. Stops when the vector field changes by less than the chosen tolerance or
-    we reach the max number of iterations
+    3. Stops when the relative Frobenius-norm change between consecutive
+       reconstructed images is below eps, or max_iter is reached.
     4. Reconstructs the denoised image from the final vector field.
+
+    The relative change is calculated as:
+
+        ||u_new - u_old||_F / (||u_old||_F + 1e-12)
+
 
     g: Noisy input image, 2D ndarray.
     lam: (lambda) Regularisation parameter, float.
