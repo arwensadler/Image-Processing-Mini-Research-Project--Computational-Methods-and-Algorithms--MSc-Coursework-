@@ -1,5 +1,5 @@
 """Iterates through different values of alpha in order to select one for the
-model. Based on these tested values, alpha == 10 performs the best.
+model. Based on these tested values, alpha == 7.8 performs the best.
 """
 
 import numpy as np
@@ -14,7 +14,30 @@ if __name__ == "__main__":
     noise_levels = [0.05, 0.10, 0.20]
     validation_seeds = range(100, 105)
 
-    alpha_values = [1, 2, 5, 10, 20, 40]
+    alpha_values = [
+        1,
+        2,
+        5,
+        7,
+        7.5,
+        7.6,
+        7.7,
+        7.8,
+        7.9,
+        8,
+        8.1,
+        8.2,
+        8.3,
+        8.4,
+        8.5,
+        9,
+        10,
+        11,
+        12,
+        13,
+        20,
+        40,
+    ]
 
     for alpha in alpha_values:
         all_mse = []
