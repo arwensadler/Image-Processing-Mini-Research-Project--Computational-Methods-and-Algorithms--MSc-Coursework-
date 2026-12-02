@@ -7,10 +7,15 @@ import matplotlib.pyplot as plt
 from skimage.data import camera
 from skimage.transform import resize
 
-from research_project import chambolle_denoise
+from research_project import chambolle_denoise, estimate_sigma
 
 
 def make_image(seed, size=96, sigma=0.1):
+    """Makes an example image with shapes for evaluating algorithm performance.
+    seed: random seed (int) for reproducible results.
+    size: The size the image should be (int)
+    sigma: The amount of noise that should be added (float)
+    """
     rng = np.random.default_rng(seed)
     clean = np.full((size, size), 0.15)
 
@@ -32,17 +37,6 @@ def make_image(seed, size=96, sigma=0.1):
     noisy = clean + sigma * rng.normal(size=clean.shape)
 
     return clean, noisy
-
-
-def estimate_sigma(noisy):
-    usable = 2 * (noisy.shape[1] // 2)
-
-    differences = (noisy[:, 1:usable:2] - noisy[:, :usable:2]) / np.sqrt(2.0)
-
-    centre = np.median(differences)
-    mad = np.median(np.abs(differences - centre))
-
-    return mad / 0.67449
 
 
 if __name__ == "__main__":

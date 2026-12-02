@@ -11,6 +11,7 @@ from research_project import (
     chambolle_denoise,
     mean_squared_error,
     peak_signal_to_noise_ratio,
+    chambolle_denoise_adaptive,
 )
 from visualize_results import make_image, estimate_sigma
 
@@ -196,6 +197,19 @@ class TestProject(unittest.TestCase):
         clean = np.zeros((2, 2))
 
         self.assertEqual(peak_signal_to_noise_ratio(clean, clean), np.inf)
+
+    # -------------------------------------------------------------------------
+    # Test chambolle_denoise_adaptive(noisy, alpha, tau, eps, max_iter)
+    # -------------------------------------------------------------------------
+
+    def test_adaptive_denoise_output(self):
+        """Tests Chambolle denoising with adaptive lambda selection."""
+        clean, noisy = make_image(seed=42, size=96, sigma=0.1)
+
+        denoised = chambolle_denoise_adaptive(noisy, alpha=1.0)
+
+        self.assertEqual(denoised.shape, clean.shape)
+        self.assertTrue(np.all(np.isfinite(denoised)))
 
 
 if __name__ == "__main__":

@@ -161,5 +161,40 @@ def peak_signal_to_noise_ratio(clean, reconstructed):
     return 10 * np.log10(1 / mse)
 
 
-def denoise_with_noise_constraint(g, sigma):
-    pass
+# -----------------------------------------------------------------------------
+# Extended Implementation
+# -----------------------------------------------------------------------------
+
+
+def estimate_sigma(noisy):
+    """Estimates the value for sigma.
+    noisy: ndarray of the noisy input image.
+    Returns the signma estimate (float).
+    """
+    usable = 2 * (noisy.shape[1] // 2)
+
+    differences = (noisy[:, 1:usable:2] - noisy[:, :usable:2]) / np.sqrt(2.0)
+
+    centre = np.median(differences)
+    mad = np.median(np.abs(differences - centre))
+
+    return mad / 0.67449
+
+
+def chambolle_denoise_adaptive(noisy, alpha, tau=0.125, eps=1e-5, max_iter=500):
+    """Selects a lambda value based on sigma estimate from the noisy input
+    image, and uses that lambda to compute the Chambolle denoising algorithm.
+    noisy: ndarray of the noisy input image
+    alpha:
+    tau: Step size, float.
+    eps: Tolerance, float.
+    max_iter: maximum number of iterations, int.
+
+    Returns the denoised image (ndarray).
+    """
+    sigma_hat = estimate_sigma(noisy)
+    lam = alpha * sigma_hat**2
+
+    denoised = chambolle_denoise(noisy, lam=lam, tau=tau, eps=eps, max_iter=max_iter)
+
+    return denoised
