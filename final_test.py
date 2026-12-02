@@ -55,6 +55,24 @@ def bootstrap_ci(differences, n_boot=10000):
     return np.percentile(means, [2.5, 97.5])
 
 
+def stratified_bootstrap_ci(groups, n_boot=10000):
+    """Bootstrap a 95% CI while preserving each noise-level group."""
+    groups = [np.asarray(group) for group in groups]
+
+    bootstrap_means = np.empty(n_boot)
+
+    for i in range(n_boot):
+        group_means = []
+
+        for group in groups:
+            sample = rng.choice(group, size=len(group), replace=True)
+            group_means.append(np.mean(sample))
+
+        bootstrap_means[i] = np.mean(group_means)
+
+    return np.percentile(bootstrap_means, [2.5, 97.5])
+
+
 if __name__ == "__main__":
     # Warm-up runs, using a separate development image.
     _, warmup_noisy = make_image(seed=999, size=96, sigma=0.1)
@@ -150,12 +168,12 @@ if __name__ == "__main__":
         print(f"Adaptive median runtime: " f"{np.median(adaptive_times):.4f} s")
 
     # Overall paired difference across all 60 test cases.
-    all_differences = np.concatenate(
-        [np.asarray(results[sigma]) for sigma in NOISE_LEVELS]
-    )
+    all_groups = [np.asarray(results[sigma]) for sigma in NOISE_LEVELS]
 
-    ci_low, ci_high = bootstrap_ci(all_differences)
+    all_differences = np.concatenate(all_groups)
+
+    ci_low, ci_high = stratified_bootstrap_ci(all_groups)
 
     print("\nOverall results across 60 paired cases")
-    print(f"Mean paired MSE difference: " f"{np.mean(all_differences):.6f}")
-    print(f"95% bootstrap CI: [{ci_low:.6f}, {ci_high:.6f}]")
+    print(f"Mean paired MSE difference: {np.mean(all_differences):.6f}")
+    print(f"95% stratified bootstrap CI: [{ci_low:.6f}, {ci_high:.6f}]")
