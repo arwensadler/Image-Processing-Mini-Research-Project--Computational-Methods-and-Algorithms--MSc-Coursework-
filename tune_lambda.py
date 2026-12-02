@@ -8,6 +8,9 @@ from research_project import chambolle_denoise, mean_squared_error
 from visualize_results import make_image
 
 if __name__ == "__main__":
+    EPS = 1e-5
+    MAX_ITER = 4000
+
     noise_levels = [0.05, 0.10, 0.20]
     validation_seeds = range(100, 105)
 
@@ -38,7 +41,12 @@ if __name__ == "__main__":
             for seed in validation_seeds:
                 clean, noisy = make_image(seed=seed, size=96, sigma=sigma)
 
-                result = chambolle_denoise(noisy, lam=lam)
+                result = chambolle_denoise(
+                    noisy,
+                    lam=lam,
+                    eps=EPS,
+                    max_iter=MAX_ITER,
+                )
 
                 all_mse.append(mean_squared_error(clean, result))
 
