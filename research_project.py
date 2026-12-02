@@ -83,7 +83,9 @@ def update_p(a, b, g, tau, lam):
     return a_new, b_new
 
 
-def chambolle_denoise(g, lam, tau=0.125, eps=1e-5, max_iter=500):
+def chambolle_denoise(
+    g, lam, tau=0.125, eps=1e-5, max_iter=500, return_iterations=False
+):
     """Implements the Chambolle denoising algorithm.
     1. Initializes the dual vector field a, b to zero
     2. Repeatedly calls update_p() to refine the vector field
@@ -96,9 +98,12 @@ def chambolle_denoise(g, lam, tau=0.125, eps=1e-5, max_iter=500):
     tau: Step size, float. (Paper says <= 1/8th)
     eps: Convergence tolerance, float.
     max_iter: Maximum number of iterations, int.
+    return_iterations: whether or not to return the number of iterations, Bool.
 
     Returns:
     u: Denoised image (2D ndarray.)
+    Also returns iterations: int, number of iterations, if return_iterations is
+        True.
     """
     g = np.asarray(g, dtype=float)
 
@@ -112,18 +117,24 @@ def chambolle_denoise(g, lam, tau=0.125, eps=1e-5, max_iter=500):
     a = np.zeros_like(g)
     b = np.zeros_like(g)
 
+    # Initialize the iteration count
+    iterations = 0
+
     # Iteratively update the vector field
     for _ in range(max_iter):
         a_new, b_new = update_p(a, b, g, tau, lam)
 
-        # Measure the largest change in each component
-        a_delta = np.max(np.abs(a_new - a))
-        b_delta = np.max(np.abs(b_new - b))
-        delta = max(a_delta, b_delta)
+        # Measure the change in the reconstructed image between iterations
+        u_old = g - lam * divergence(a, b)
+        u_new = g - lam * divergence(a_new, b_new)
+
+        delta = np.linalg.norm(u_new - u_old) / (np.linalg.norm(u_old) + 1e-12)
 
         # Update the vector fields
         a = a_new
         b = b_new
+
+        iterations = iterations + 1
 
         # Stop if the change is small enough
         if delta < eps:
@@ -131,6 +142,9 @@ def chambolle_denoise(g, lam, tau=0.125, eps=1e-5, max_iter=500):
 
     # Reconstruct the denoised image
     u = g - lam * divergence(a, b)
+
+    if return_iterations:
+        return u, iterations
 
     return u
 
@@ -198,7 +212,9 @@ def estimate_sigma(noisy):
     return mad / 0.67449
 
 
-def chambolle_denoise_adaptive(noisy, alpha, tau=0.125, eps=1e-5, max_iter=500):
+def chambolle_denoise_adaptive(
+    noisy, alpha, tau=0.125, eps=1e-5, max_iter=500, return_iterations=False
+):
     """Selects a lambda value based on sigma estimate from the noisy input
     image, and uses that lambda to compute the Chambolle denoising algorithm.
     noisy: ndarray of the noisy input image
@@ -206,12 +222,22 @@ def chambolle_denoise_adaptive(noisy, alpha, tau=0.125, eps=1e-5, max_iter=500):
     tau: Step size, float.
     eps: Tolerance, float.
     max_iter: maximum number of iterations, int.
+    return_iterations: whether or not to return the number of iterations, Bool.
 
     Returns the denoised image (ndarray).
+    Also returns iterations: int, number of iterations, if return_iterations is
+        True.
     """
     sigma_hat = estimate_sigma(noisy)
     lam = alpha * sigma_hat**2
 
-    denoised = chambolle_denoise(noisy, lam=lam, tau=tau, eps=eps, max_iter=max_iter)
+    denoised = chambolle_denoise(
+        noisy,
+        lam=lam,
+        tau=tau,
+        eps=eps,
+        max_iter=max_iter,
+        return_iterations=return_iterations,
+    )
 
     return denoised

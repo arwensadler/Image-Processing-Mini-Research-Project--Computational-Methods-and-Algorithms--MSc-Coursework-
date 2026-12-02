@@ -81,15 +81,17 @@ def plot_texture_test():
     )
 
     # Use parameters selected on the validation images
-    fixed = chambolle_denoise(
-        noisy,
-        lam=0.18,
+    fixed, fixed_iterations = chambolle_denoise(
+        noisy, lam=0.18, max_iter=4000, return_iterations=True
     )
 
-    adaptive = chambolle_denoise_adaptive(
-        noisy,
-        alpha=7.8,
+    adaptive, adaptive_iterations = chambolle_denoise_adaptive(
+        noisy, alpha=7.8, max_iter=4000, return_iterations=True
     )
+
+    print(f"\nIteration counts:")
+    print(f"Fixed: {fixed_iterations}")
+    print(f"Adaptive: {adaptive_iterations}")
 
     # Calculate MSE against the clean reference
     mse_noisy = np.mean((noisy - clean) ** 2)
